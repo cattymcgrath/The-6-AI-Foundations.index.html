@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 6 AI Foundations</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom Typography & Base Setup */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090d16;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Slide Transition Animations */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px) scale(0.99);
+      transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Blinking cursor for Pattern Matching demo */
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .cursor-blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    /* Stamp impact style for Hallucinations slide */
+    .stamp {
+      transform: rotate(-6deg);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.35), inset 0 0 18px rgba(244, 63, 94, 0.15);
+    }
+
+    /* Subtle ambient background glow */
+    .ambient-glow {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05), transparent 55%);
+    }
+
+    /* Custom Range Slider Styling for Temperature Demo */
+    input[type="range"].temp-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #06b6d4 0%, #6366f1 50%, #f59e0b 100%);
+      outline: none;
+    }
+    input[type="range"].temp-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].temp-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].temp-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full ambient-glow flex flex-col justify-between selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Top Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-1.5 bg-slate-800/80 z-50">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-emerald-400 transition-all duration-500 ease-out" style="width: 12.5%;"></div>
+  </div>
+
+  <!-- Top Header Navigation Info -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-8 pt-6 pb-2 flex items-center justify-between text-xs sm:text-sm text-slate-400 z-10">
+    <div class="flex items-center gap-2 font-semibold tracking-wide text-slate-200">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+      The 6 AI Foundations
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline text-slate-500">Use ← / → arrow keys</span>
+      <span id="slideCounter" class="px-3 py-1 rounded-full bg-slate-800/90 border border-slate-700/80 font-mono text-cyan-300 font-medium">1 / 8</span>
+    </div>
+  </header>
+
+  <!-- Main Slide Deck Container -->
+  <main id="deckContainer" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-center">
+    <div class="w-full min-h-[520px] sm:min-h-[540px] bg-slate-900/75 backdrop-blur-xl border border-slate-700/60 rounded-3xl shadow-2xl shadow-black/50 p-6 sm:p-10 md:p-12 flex flex-col justify-center relative overflow-hidden">
+
+      <!-- SLIDE 1: Title Slide -->
+      <section class="slide active flex-col items-center justify-center text-center gap-6 py-8" data-slide="0">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs sm:text-sm font-medium tracking-wide uppercase">
+          Interactive Slide Deck
+        </div>
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-indigo-300 bg-clip-text text-transparent leading-tight">
+          The 6 AI Foundations
+        </h1>
+        <p class="text-lg sm:text-xl text-slate-300 max-w-2xl leading-relaxed">
+          How Large Language Models Work — Real-World Examples
+        </p>
+
+        <!-- Preview Pills of the 6 topics -->
+        <div class="flex flex-wrap justify-center gap-2 max-w-xl mt-2">
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Pattern Matching</span>
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Training Data &amp; Cutoff</span>
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Tokens</span>
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Context Window</span>
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Temperature</span>
+          <span class="px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs text-slate-300">Hallucinations</span>
+        </div>
+
+        <button onclick="goToSlide(1)" class="mt-4 group inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-semibold text-base shadow-lg shadow-cyan-500/25 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0">
+          Start Presentation
+          <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </section>
+
+      <!-- SLIDE 2: Pattern Matching -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="1">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Foundation 01</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Pattern Matching</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            You type <span class="font-mono text-cyan-300 bg-slate-800/90 px-2 py-0.5 rounded-lg">"To whom it may..."</span> and the model instantly continues with <span class="font-mono text-emerald-300 bg-slate-800/90 px-2 py-0.5 rounded-lg">"...concern."</span> It isn't thinking about who is receiving the letter; it has simply seen that word sequence thousands of times and predicts what usually comes next.
+          </p>
+
+          <!-- Interactive Autocomplete Demo -->
+          <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-6 shadow-inner space-y-5">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span class="font-mono flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                Next-Token Predictor Demo
+              </span>
+              <button onclick="runPatternDemo()" class="px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/30 text-cyan-300 font-medium transition">
+                Replay Prediction
+              </button>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-700 rounded-xl p-4 min-h-[84px] flex items-center text-lg sm:text-xl font-mono">
+              <span>To whom it may&nbsp;</span><span id="patternOutput" class="text-emerald-400 font-semibold">concern.</span><span class="cursor-blink text-cyan-400 ml-0.5">|</span>
+            </div>
+
+            <!-- Probability bars -->
+            <div class="space-y-2.5 text-xs">
+              <div class="text-slate-400 font-medium">Predicted next token probabilities:</div>
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-3">
+                  <span class="w-20 font-mono text-emerald-300">"concern."</span>
+                  <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-emerald-400 rounded-full" style="width: 92%;"></div>
+                  </div>
+                  <span class="w-10 text-right font-mono text-slate-300">92%</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-20 font-mono text-slate-400">"apply,"</span>
+                  <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-slate-500 rounded-full" style="width: 5%;"></div>
+                  </div>
+                  <span class="w-10 text-right font-mono text-slate-400">5%</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="w-20 font-mono text-slate-400">"interest,"</span>
+                  <div class="flex-1 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-slate-600 rounded-full" style="width: 3%;"></div>
+                  </div>
+                  <span class="w-10 text-right font-mono text-slate-400">3%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: Training Data & the Cutoff -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="2">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-indigo-400">Foundation 02</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Training Data &amp; the Cutoff</h2>
+        </div>
+
+        <p class="text-base sm:text-lg text-slate-300 max-w-4xl leading-relaxed">
+          You ask an offline AI (with no web search) who won last weekend's match, and it confidently names the winner from a year ago. Its knowledge is frozen at the date its training finished.
+        </p>
+
+        <!-- Timeline Graphic -->
+        <div class="bg-slate-950/85 border border-slate-700/80 rounded-2xl p-6 sm:p-8 mt-2">
+          <div class="flex flex-col md:flex-row items-stretch gap-4 md:gap-0 relative">
+            <!-- Known Training Data Zone -->
+            <div class="flex-[1.3] bg-gradient-to-r from-cyan-950/70 to-indigo-950/70 border border-cyan-500/40 rounded-2xl md:rounded-r-none p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-semibold">Known Training Data</span>
+                <span class="text-xs font-mono text-cyan-400">✓ Accessible</span>
+              </div>
+              <div>
+                <div class="text-white font-semibold text-base sm:text-lg">Historical Books, Web &amp; Articles</div>
+                <p class="text-sm text-slate-300 mt-1">Includes last year's match winner and older facts.</p>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-cyan-500/30 overflow-hidden">
+                <div class="h-full w-full bg-gradient-to-r from-cyan-400 to-indigo-400 rounded-full"></div>
+              </div>
+            </div>
+
+            <!-- Knowledge Cutoff Wall -->
+            <div class="flex md:flex-col items-center justify-center px-3 py-2 md:py-0 z-10">
+              <div class="bg-rose-500/20 border-2 border-rose-500 text-rose-300 font-bold text-xs uppercase tracking-wider px-4 py-2 rounded-xl text-center shadow-[0_0_20px_rgba(244,63,94,0.35)] whitespace-nowrap">
+                Knowledge Cutoff Wall
+              </div>
+            </div>
+
+            <!-- Post-Cutoff Zone -->
+            <div class="flex-1 bg-slate-900/60 border border-dashed border-slate-600 rounded-2xl md:rounded-l-none p-5 flex flex-col justify-between gap-4 opacity-80">
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-semibold">Real-Time World</span>
+                <span class="text-xs font-mono text-rose-400">✕ Blind Spot</span>
+              </div>
+              <div>
+                <div class="text-slate-300 font-semibold text-base sm:text-lg">Last Weekend's Match</div>
+                <p class="text-sm text-slate-400 mt-1">Invisible to an offline model without live search.</p>
+              </div>
+              <div class="h-2.5 w-full rounded-full bg-slate-800 border border-dashed border-slate-600"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Tokens -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="3">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-emerald-400">Foundation 03</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Tokens</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            You ask a model to count the letters in <span class="font-mono text-emerald-300 bg-slate-800/90 px-2 py-0.5 rounded-lg">"strawberry"</span> and it gets it wrong. That happens because it doesn't read letter by letter—it chops text into word-chunk <strong>tokens</strong> (roughly 4 characters or ¾ of a word each), like <span class="font-mono text-cyan-300 bg-slate-800/90 px-2 py-0.5 rounded-lg">["straw", "berry"]</span>.
+          </p>
+
+          <!-- Token Visualizer Card -->
+          <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-6 space-y-6">
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">How the model sees "strawberry"</div>
+              <div class="flex flex-wrap items-center gap-3">
+                <div class="px-5 py-3 rounded-2xl bg-cyan-500/20 border-2 border-cyan-400/60 text-cyan-200 font-mono text-2xl font-bold shadow-lg shadow-cyan-500/10">
+                  "straw"
+                  <span class="block text-[10px] font-sans font-medium uppercase tracking-wider text-cyan-300/80 mt-0.5">Token 1</span>
+                </div>
+                <span class="text-slate-500 font-bold text-xl">+</span>
+                <div class="px-5 py-3 rounded-2xl bg-indigo-500/20 border-2 border-indigo-400/60 text-indigo-200 font-mono text-2xl font-bold shadow-lg shadow-indigo-500/10">
+                  "berry"
+                  <span class="block text-[10px] font-sans font-medium uppercase tracking-wider text-indigo-300/80 mt-0.5">Token 2</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Comparison grid -->
+            <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800">
+              <div class="bg-slate-900 rounded-xl p-4 border border-slate-700/70">
+                <div class="text-xs text-slate-400 uppercase tracking-wide">What the model reads</div>
+                <div class="text-2xl font-bold text-cyan-400 mt-1">2 Tokens</div>
+                <div class="text-xs text-slate-400 mt-1">~4 chars or ¾ word each</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-4 border border-slate-700/70">
+                <div class="text-xs text-slate-400 uppercase tracking-wide">What humans count</div>
+                <div class="text-2xl font-bold text-emerald-400 mt-1">10 Letters</div>
+                <div class="text-xs text-slate-400 mt-1">Contains 3 "r"s</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: Context Window -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="4">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-amber-400">Foundation 04</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Context Window</h2>
+        </div>
+
+        <p class="text-base sm:text-lg text-slate-300 max-w-4xl leading-relaxed">
+          You paste a 150-page PDF into a chat, and the model only summarizes the first 60 pages—or halfway through a long conversation, it forgets a formatting rule you set at the very beginning. The text exceeded its active working-memory limit.
+        </p>
+
+        <!-- Memory Bar Visual -->
+        <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-6 sm:p-8 space-y-5 mt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span class="font-semibold text-white">150-Page PDF Input</span>
+            <span class="font-mono text-xs px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300">
+              Active Memory Limit: Page 60 (40% fit)
+            </span>
+          </div>
+
+          <div class="relative pt-8 pb-4">
+            <!-- Limit Marker -->
+            <div class="absolute top-0 bottom-0 left-[40%] -translate-x-1/2 flex flex-col items-center z-10 pointer-events-none">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px] uppercase tracking-wider whitespace-nowrap shadow-lg">
+                Context Window Limit
+              </span>
+              <div class="w-0.5 flex-1 bg-amber-400 border-dashed border-l border-amber-300"></div>
+            </div>
+
+            <!-- Bar -->
+            <div class="w-full h-14 rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden flex">
+              <div class="w-[40%] h-full bg-gradient-to-r from-emerald-500 to-cyan-500 flex items-center justify-center px-3 text-xs sm:text-sm font-bold text-slate-950">
+                Pages 1–60 (Read)
+              </div>
+              <div class="w-[60%] h-full bg-gradient-to-r from-slate-800 via-slate-900/60 to-transparent flex items-center justify-center px-3 text-xs sm:text-sm font-medium text-slate-500 border-l border-amber-400/40">
+                Pages 61–150 (Truncated / Forgotten)
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between text-xs font-mono text-slate-400">
+            <span>Page 1</span>
+            <span class="text-amber-300 font-semibold">Page 60</span>
+            <span>Page 150</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: Temperature -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="5">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-fuchsia-400">Foundation 05</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Temperature</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            You ask for a tagline for a coffee shop twice. At a low temperature (e.g., <span class="font-mono text-cyan-300">0.1</span>), you get the same safe line both times: <span class="text-white font-medium">"Fresh coffee, brewed daily."</span> At a high temperature (e.g., <span class="font-mono text-amber-300">1.0</span>), you get wilder, more varied options like <span class="text-white font-medium">"Liquid sunrise in a ceramic hug."</span>
+          </p>
+
+          <!-- Interactive Temperature Slider -->
+          <div class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-6 space-y-6">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Prompt: "Coffee shop tagline"</span>
+              <span id="tempBadge" class="px-3 py-1 rounded-full font-mono text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                Temp: 0.1 (Low)
+              </span>
+            </div>
+
+            <div class="space-y-2">
+              <input id="tempSlider" type="range" min="0" max="1" step="1" value="0" class="w-full temp-slider" aria-label="Temperature toggle slider" oninput="updateTempDemo(this.value)" />
+              <div class="flex justify-between text-xs font-medium text-slate-400">
+                <button onclick="setTempDemo(0)" class="hover:text-cyan-300 transition">0.1 — Focused &amp; Safe</button>
+                <button onclick="setTempDemo(1)" class="hover:text-amber-300 transition">1.0 — Creative &amp; Varied</button>
+              </div>
+            </div>
+
+            <div id="tempOutputCard" class="bg-slate-900 border border-cyan-500/40 rounded-xl p-5 space-y-2 transition-all duration-300">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Model Output</div>
+              <div id="tempOutputText" class="text-xl sm:text-2xl font-bold text-cyan-200 leading-snug">
+                "Fresh coffee, brewed daily."
+              </div>
+              <div id="tempOutputNote" class="text-xs text-slate-400">
+                Same safe, predictable line every time you ask.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Hallucinations -->
+      <section class="slide flex-col gap-6 sm:gap-8" data-slide="6">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-widest text-rose-400">Foundation 06</div>
+          <h2 class="text-3xl sm:text-4xl font-bold text-white">Hallucinations</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+          <p class="text-base sm:text-lg text-slate-300 leading-relaxed">
+            You ask for three academic studies on a niche topic, and the model gives you neatly formatted titles, realistic author names, and exact publication years—except when you look them up, the papers don't exist at all.
+          </p>
+
+          <!-- Stylized Mock Citation Card -->
+          <div class="relative bg-slate-950/90 border border-slate-700/80 rounded-2xl p-6 sm:p-7 shadow-xl overflow-hidden">
+            <div class="text-xs uppercase tracking-wider text-slate-500 font-semibold mb-3">AI-Generated Academic Citation</div>
+
+            <div class="space-y-3 opacity-85">
+              <div class="text-lg font-semibold text-slate-100 leading-snug">
+                "Neural Optimization Patterns in Regional Micro-Grid Workflows"
+              </div>
+              <div class="text-sm text-slate-400">
+                Dr. M. Vance, Prof. L. Lindholm, &amp; R. Kowalski (2023)
+              </div>
+              <div class="text-xs font-mono text-slate-500">
+                Journal of Applied Systems Intelligence, Vol. 18(4), pp. 214–239.
+              </div>
+            </div>
+
+            <!-- Bold Unverified Stamp Overlay -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div class="stamp px-5 py-2.5 rounded-xl border-4 border-rose-500 bg-rose-950/80 text-rose-400 font-extrabold text-sm sm:text-base tracking-widest uppercase backdrop-blur-[2px]">
+                UNVERIFIED / DOES NOT EXIST
+              </div>
+            </div>
+
+            <div class="mt-6 pt-3 border-t border-slate-800 text-xs text-rose-300/90 flex items-center gap-2">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+              </svg>
+              Always verify citations, names, and data against primary sources.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Summary / All 6 at a Glance -->
+      <section class="slide flex-col gap-6" data-slide="7">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-semibold uppercase tracking-widest text-cyan-400">Summary</div>
+            <h2 class="text-3xl sm:text-4xl font-bold text-white">All 6 at a Glance</h2>
+          </div>
+          <button onclick="goToSlide(0)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm font-semibold text-white transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Restart Deck
+          </button>
+        </div>
+
+        <!-- 2x3 Responsive Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onclick="goToSlide(1)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-cyan-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-cyan-400 mb-1">01</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition">Pattern Matching</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Predicts the most likely next word sequence without genuine understanding.</p>
+          </div>
+          <div onclick="goToSlide(2)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-indigo-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-indigo-400 mb-1">02</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-indigo-300 transition">Training Data &amp; Cutoff</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Offline knowledge freezes at the exact date training finished.</p>
+          </div>
+          <div onclick="goToSlide(3)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-emerald-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-emerald-400 mb-1">03</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-emerald-300 transition">Tokens</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Reads text in word-chunk tokens (~4 characters) rather than single letters.</p>
+          </div>
+          <div onclick="goToSlide(4)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-amber-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-amber-400 mb-1">04</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-amber-300 transition">Context Window</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Active working-memory limit; excess text gets cut off or forgotten.</p>
+          </div>
+          <div onclick="goToSlide(5)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-fuchsia-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-fuchsia-400 mb-1">05</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-fuchsia-300 transition">Temperature</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Controls predictability vs. creativity across repeated prompts.</p>
+          </div>
+          <div onclick="goToSlide(6)" class="cursor-pointer bg-slate-950/75 hover:bg-slate-800/80 border border-slate-700/70 hover:border-rose-400/50 rounded-2xl p-5 transition group">
+            <div class="text-xs font-mono text-rose-400 mb-1">06</div>
+            <h3 class="text-lg font-bold text-white group-hover:text-rose-300 transition">Hallucinations</h3>
+            <p class="text-sm text-slate-400 mt-1.5 leading-relaxed">Produces polished, realistic-sounding facts or citations that don't exist.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Bottom Navigation Controls -->
+  <footer class="w-full max-w-6xl mx-auto px-4 sm:px-8 pb-6 pt-2 flex items-center justify-between gap-4 z-10">
+    <button id="prevBtn" onclick="changeSlide(-1)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-semibold transition disabled:opacity-35 disabled:cursor-not-allowed">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+      </svg>
+      Previous
+    </button>
+
+    <!-- Dot Indicators -->
+    <div id="dotsContainer" class="hidden sm:flex items-center gap-2"></div>
+
+    <button id="nextBtn" onclick="changeSlide(1)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold shadow-lg shadow-cyan-500/20 transition disabled:opacity-35 disabled:cursor-not-allowed">
+      Next
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </footer>
+
+  <script>
+    // State variables
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const dotsContainer = document.getElementById('dotsContainer');
+
+    // Build dot indicators
+    for (let i = 0; i < totalSlides; i++) {
+      const dot = document.createElement('button');
+      dot.className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 bg-slate-700 hover:bg-slate-500';
+      dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+      dot.addEventListener('click', () => goToSlide(i));
+      dotsContainer.appendChild(dot);
+    }
+
+    /**
+     * Updates visible slide, progress bar, counter, and navigation buttons.
+     */
+    function updateDeckUI() {
+      slides.forEach((slide, index) => {
+        if (index === currentSlide) {
+          slide.classList.add('active');
+        } else {
+          slide.classList.remove('active');
+        }
+      });
+
+      const pct = ((currentSlide + 1) / totalSlides) * 100;
+      progressBar.style.width = `${pct}%`;
+      slideCounter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === totalSlides - 1;
+
+      const dots = dotsContainer.querySelectorAll('button');
+      dots.forEach((dot, idx) => {
+        if (idx === currentSlide) {
+          dot.className = 'w-7 h-2.5 rounded-full transition-all duration-300 bg-cyan-400 shadow-[0_0_8px_#22d3ee]';
+        } else {
+          dot.className = 'w-2.5 h-2.5 rounded-full transition-all duration-300 bg-slate-700 hover:bg-slate-500';
+        }
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      currentSlide = index;
+      updateDeckUI();
+      if (currentSlide === 1) {
+        runPatternDemo();
+      }
+    }
+
+    function changeSlide(delta) {
+      goToSlide(currentSlide + delta);
+    }
+
+    // Keyboard arrow navigation
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft') {
+        changeSlide(-1);
+      }
+    });
+
+    // Touch swipe support for mobile devices
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const deckContainer = document.getElementById('deckContainer');
+    deckContainer.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    deckContainer.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      const diff = touchStartX - touchEndX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) changeSlide(1);
+        else changeSlide(-1);
+      }
+    }, { passive: true });
+
+    // Pattern Matching Typing Animation
+    let typingTimer = null;
+    function runPatternDemo() {
+      const output = document.getElementById('patternOutput');
+      const target = 'concern.';
+      output.textContent = '';
+      if (typingTimer) clearInterval(typingTimer);
+
+      let i = 0;
+      typingTimer = setInterval(() => {
+        if (i < target.length) {
+          output.textContent += target.charAt(i);
+          i++;
+        } else {
+          clearInterval(typingTimer);
+        }
+      }, 95);
+    }
+
+    // Temperature Toggle Demo
+    function setTempDemo(val) {
+      const slider = document.getElementById('tempSlider');
+      slider.value = val;
+      updateTempDemo(val);
+    }
+
+    function updateTempDemo(val) {
+      const badge = document.getElementById('tempBadge');
+      const card = document.getElementById('tempOutputCard');
+      const text = document.getElementById('tempOutputText');
+      const note = document.getElementById('tempOutputNote');
+
+      if (Number(val) === 0) {
+        badge.textContent = 'Temp: 0.1 (Low)';
+        badge.className = 'px-3 py-1 rounded-full font-mono text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        card.className = 'bg-slate-900 border border-cyan-500/40 rounded-xl p-5 space-y-2 transition-all duration-300';
+        text.textContent = '"Fresh coffee, brewed daily."';
+        text.className = 'text-xl sm:text-2xl font-bold text-cyan-200 leading-snug';
+        note.textContent = 'Same safe, predictable line every time you ask.';
+      } else {
+        badge.textContent = 'Temp: 1.0 (High)';
+        badge.className = 'px-3 py-1 rounded-full font-mono text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        card.className = 'bg-slate-900 border border-amber-500/40 rounded-xl p-5 space-y-2 transition-all duration-300';
+        text.textContent = '"Liquid sunrise in a ceramic hug."';
+        text.className = 'text-xl sm:text-2xl font-bold text-amber-200 leading-snug';
+        note.textContent = 'Wilder, more varied and creative options each run.';
+      }
+    }
+
+    // Initialize deck on load
+    window.addEventListener('load', () => {
+      updateDeckUI();
+    });
+  </script>
+</body>
+</html>
